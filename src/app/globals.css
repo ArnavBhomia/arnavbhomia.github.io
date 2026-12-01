@@ -1,89 +1,249 @@
 @import "tailwindcss";
 
-@variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
-html, body {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  background-color: #f9f9f9;
+/* ---------- Fonts (self-hosted so every device renders the same) ---------- */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+/* Static, overlap-free cut: outlined text stays clean on Safari / iPad / Linux */
+@font-face {
+  font-family: "Inter Outline";
+  src: url("/fonts/inter-display-700-outline.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
 }
 
-.dark html, .dark body {
-  background-color: #050505;
+/* ---------- Colour tokens ---------- */
+:root {
+  --bg: #f4f6f6;
+  --fg: #0a1112;
+  --muted: #475558;
+  --subtle: #6b787b;
+  --line: rgb(10 17 18 / 0.1);
+  --glass: rgb(255 255 255 / 0.55);
+  --glass-strong: rgb(255 255 255 / 0.82);
+  --tile: rgb(255 255 255 / 0.6);
+  --accent: #17605c;
+  --accent-soft: rgb(23 96 92 / 0.1);
+  --ring-a: #d9e6e4;
+  --ring-b: #8fb2ae;
+  --btn: #0a1112;
+  --btn-fg: #ffffff;
+  --ok: #16a34a;
+  color-scheme: light;
+}
+.dark {
+  --bg: #010202;
+  --fg: #f1f5f5;
+  --muted: #a5b2b4;
+  --subtle: #7b898b;
+  --line: rgb(255 255 255 / 0.09);
+  --glass: rgb(8 13 14 / 0.42);
+  --glass-strong: rgb(10 16 17 / 0.8);
+  --tile: rgb(255 255 255 / 0.04);
+  --accent: #6cc7bf;
+  --accent-soft: rgb(108 199 191 / 0.12);
+  --ring-a: #0c2122;
+  --ring-b: #2a6461;
+  --btn: #f1f5f5;
+  --btn-fg: #061010;
+  --ok: #4ade80;
+  color-scheme: dark;
 }
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  overflow: hidden; 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-tile: var(--tile);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-btn: var(--btn);
+  --color-btn-fg: var(--btn-fg);
+  --color-ok: var(--ok);
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-outline: "Inter Outline", "Inter", -apple-system, sans-serif;
 }
 
-/* ... keep your scrollbar and marquee animations exactly as they are below ... */
+/* ---------- Type scale: the only sizes the site uses ---------- */
+@utility t-display {
+  font-size: clamp(3.25rem, 9vw, 6rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+/* Hero title only: same as t-display, one step bigger on large screens. */
+@utility t-hero {
+  font-size: clamp(3.25rem, 10vw, 7.5rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+@utility t-section {
+  font-size: clamp(2.75rem, 7.5vw, 4.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+@utility t-h2 {
+  font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+@utility t-h3 {
+  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+@utility t-stat {
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+@utility t-lead {
+  font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+  font-weight: 300;
+  line-height: 1.6;
+}
+@utility t-body {
+  font-size: 0.9375rem;
+  font-weight: 350;
+  line-height: 1.6;
+}
+@utility t-meta {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+@utility t-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+/* Outlined words: Associate + section titles */
+@utility t-outline {
+  font-family: var(--font-outline);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: transparent;
+  -webkit-text-stroke: clamp(1px, 0.018em, 1.75px) var(--fg);
+}
 
-/* Minimal Floating Pill Scrollbar */
-::-webkit-scrollbar {
-  width: 12px; 
+/* ---------- Surfaces ---------- */
+@utility glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
+@utility tile {
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
 }
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0.45rem 0.75rem;
   border-radius: 9999px;
-  border: 4px solid rgba(0, 0, 0, 0); 
-  background-clip: padding-box;
+  border: 1px solid var(--line);
+  background: var(--tile);
+  color: var(--muted);
+  white-space: nowrap;
 }
-.dark ::-webkit-scrollbar-thumb {
-  background: #334155;
-  border: 4px solid rgba(0, 0, 0, 0); 
+
+/* ---------- Layout ---------- */
+@utility shell {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+}
+@utility section {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-top: clamp(5.5rem, 13vh, 7rem);
+  padding-bottom: clamp(2rem, 6vh, 4rem);
+  scroll-snap-align: start;
+  scroll-margin-top: 0;
+}
+
+/* ---------- Base ---------- */
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html { scroll-snap-type: y proximity; }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3 { text-wrap: balance; }
+::selection { background: var(--accent); color: var(--btn-fg); }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 9999px;
+}
+input:focus-visible, textarea:focus-visible { border-radius: 0.75rem; }
+
+/* Minimal floating pill scrollbar */
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--fg) 22%, transparent);
+  border-radius: 9999px;
+  border: 4px solid transparent;
   background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-  background-clip: padding-box;
-}
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: color-mix(in srgb, var(--fg) 38%, transparent);
   background-clip: padding-box;
 }
 
-/* Infinite Marquee Animation for Skills Section */
-@keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
-}
-.animate-marquee {
-  animation: marquee 25s linear infinite;
-}
+/* Smooth theme fade */
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+::view-transition-old(root) { animation: vt-out 0.5s ease-in-out both; }
+::view-transition-new(root) { animation: vt-in 0.5s ease-in-out both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+.no-transitions * { transition: none !important; }
 
-/* =========================================
-   SMOOTH THEME FADE ANIMATION
-   ========================================= */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
+@keyframes ping-soft { 75%, 100% { transform: scale(2.2); opacity: 0; } }
+.animate-ping-soft { animation: ping-soft 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
 
-::view-transition-old(root) {
-  animation: fade-out 0.6s ease-in-out both;
-}
-
-::view-transition-new(root) {
-  animation: fade-in 0.6s ease-in-out both;
-}
-
-@keyframes fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* Prevents muddy colors by pausing standard CSS transitions during the wipe */
-.no-transitions * {
-  transition: none !important;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
